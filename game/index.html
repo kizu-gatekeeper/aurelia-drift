@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurelia Drift — Space Exploration in the Aurelia Verge</title>
+<style>
+:root{--bg:#070b1e;--panel:#121830;--line:#2c3560;--text:#eef2ff;--muted:#9aa7cc;--gold:#ffd34d;--green:#57d977;--pink:#ff5c8a}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;flex-direction:column;align-items:center;padding:10px}
+h1{margin:2px;font-size:26px;letter-spacing:2px}h1 span{color:var(--gold)} .tag{color:var(--muted);margin:0 0 8px;font-size:14px}
+#layout{display:flex;gap:10px;max-width:1720px;width:100%}
+#stage{position:relative;flex:none}canvas{background:#070b1e;border:1px solid var(--line);border-radius:12px;max-width:100%}
+aside{width:400px;display:flex;flex-direction:column;gap:8px;min-width:320px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.panel h3{margin:0 0 6px;font-size:13px;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase}
+#hud{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.stat{background:#0b0f26;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}.stat b{display:block;font-size:17px;color:#fff}
+#log{font-size:12.5px;line-height:1.5;max-height:190px;overflow:auto;color:#dbe4ff}
+.contract{font-size:12.5px;padding:5px 0;border-bottom:1px dashed #2c3560}.contract span{color:var(--gold)}.contract.done{color:var(--green)}
+#shop button,#actions button{width:100%;text-align:left;background:#0b0f26;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin:3px 0;cursor:pointer;font-size:13px}
+#actions{display:flex;gap:6px}#actions button{text-align:center;font-weight:700}
+#hint{background:#1a2148;border:1px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:14px;width:1280px;max-width:100%;margin-top:8px;text-align:center}
+.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,6,18,.78);border-radius:12px;padding:20px;z-index:5}
+.card{background:var(--panel);border:1px solid var(--gold);border-radius:16px;max-width:600px;padding:24px;text-align:center}.card p{color:var(--muted);line-height:1.55}
+.card button{background:var(--gold);color:#141414;border:none;border-radius:9px;padding:9px 16px;font-weight:800;cursor:pointer;margin:4px}
+#titleCard{display:none}
+</style></head><body>
+<h1>AURELIA <span>DRIFT</span></h1>
+<p class="tag">Explore the Aurelia Verge — 9 named worlds · scan &amp; mine 5 resources · recover 6 alien artifacts · 10 contracts · ship upgrades · random deep-space events · persistent saves</p>
+<div id="layout">
+ <div id="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div class="overlay" id="titleCard"><div class="card"><h2>🚀 Aurelia Drift</h2><p>Pilot the survey ship <b>Kestrel-9</b> across the Aurelia Verge. Fly with <b>W / ↑</b> and <b>A·D</b>, scan planets with <b>E</b>, mine with <b>M</b>, and dock at golden <b>Port Meridian</b> to sell cargo, refuel and upgrade with <b>F</b>. Manage fuel, oxygen and hull — recover all <b>6 artifacts</b> and finish <b>10 contracts</b> to become the Aurelia Legend.</p><button onclick="document.getElementById('titleCard').style.display='none'">Launch expedition</button></div></div>
+  <div class="overlay" id="eventCard"><div class="card"><h2 id="eventTitle">Event</h2><p id="eventText"></p><button id="eventA">A</button><button id="eventB">B</button></div></div>
+  <div class="overlay" id="endCard"><div class="card"><h2 id="endTitle">End</h2><p id="endText"></p><button onclick="localStorage.removeItem('aurelia-drift-save-v1');location.search=''">New expedition</button></div></div>
+ </div>
+ <aside>
+  <div class="panel"><h3>Ship — Kestrel-9</h3><div id="hud">
+    <div class="stat">Credits<b id="credits">140</b></div><div class="stat">Fuel<b id="fuel">100/100</b></div><div class="stat">Day<b id="day">1</b></div>
+    <div class="stat">Oxygen<b id="oxygen">100%</b></div><div class="stat">Hull<b id="hull">100%</b></div><div class="stat">Rank<b id="rank">Cadet</b></div>
+  </div><p style="font-size:13px;margin:8px 0 0">Cargo (<span id="cargoCap">0/24</span>): <span id="cargo">empty</span><br>Artifacts: <span id="artifacts">0/6</span></p></div>
+  <div class="panel"><h3>Actions</h3><div id="actions"><button id="scanBtn">🔭 Scan (E)</button><button id="mineBtn">⛏️ Mine (M)</button><button id="tradeBtn">💰 Trade (F)</button><button id="newBtn">↺ New game</button></div></div>
+  <div class="panel"><h3>Expedition Log — what was found</h3><div id="log"></div></div>
+  <div class="panel"><h3>Star Map — Aurelia Verge</h3><div id="mapList" style="font-size:13px;line-height:1.6"></div></div>
+  <div class="panel"><h3>Contract Board — Port Meridian (10)</h3><div id="contracts" style="max-height:230px;overflow:auto"></div></div>
+  <div class="panel"><h3>Shipyard Upgrades</h3><div id="shop"></div></div>
+ </aside>
+</div>
+<div id="hint">W/↑ thrust · A/D turn · E scan · M mine · F trade at Port Meridian</div>
+<script type="module" src="./src/main.js"></script>
+</body></html>
